@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sample Zeek logs used by the tests
+!tests/data/**/*.log
+
+# Your own traffic captures and Zeek output: never uploaded to GitHub
+*.pcap
+*.pcapng
+*.cap
+zeek-out/

@@ -1,0 +1,16 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssl
+#open	2026-12-21-22-00-00
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	cipher	curve	server_name	resumed	last_alert	next_protocol	established	ssl_history
+#types	string	string	string	string	string	string	string	string	string	string	string	string	string	string	string
+1766372400.100	C1a	192.168.1.20	51001	203.0.113.10	443	TLSv13	TLS_AES_128_GCM_SHA256	X25519MLKEM768	pq.example.com	F	-	h2	T	CsiI
+1766372401.100	C1b	192.168.1.20	51002	203.0.113.10	443	TLSv13	TLS_AES_128_GCM_SHA256	X25519MLKEM768	pq.example.com	F	-	h2	T	CsiI
+1766372402.100	C2	192.168.1.20	51003	203.0.113.11	443	TLSv13	TLS_AES_256_GCM_SHA384	x25519	classic.example.com	F	-	h2	T	CsiI
+1766372403.100	C3	192.168.1.20	51004	203.0.113.12	443	TLSv12	TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256	secp256r1	legacy.example.com	F	-	-	T	CsxIi
+1766372404.100	C4	192.168.1.20	51005	203.0.113.13	443	TLSv10	TLS_RSA_WITH_AES_128_CBC_SHA	-	old.example.com	F	-	-	T	CsxIi
+1766372405.100	C5	192.168.1.20	51006	203.0.113.14	443	TLSv13	TLS_AES_128_GCM_SHA256	unknown-4588	newname.example.com	F	-	-	T	CsiI
+1766372406.100	C6	192.168.1.20	51007	203.0.113.11	443	TLSv13	TLS_AES_256_GCM_SHA384	-	classic.example.com	T	-	h2	T	CsiI
+#close	2026-12-21-22-10-00

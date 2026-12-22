@@ -6,7 +6,7 @@ Open-source post-quantum readiness scanner for TLS and SSH networks.
 
 pq-scanner finds the TLS and SSH connections on a network that a future quantum computer could break, ranks which to fix first, and exports a standard cryptographic inventory (CycloneDX CBOM).
 
-> Status: early development (v0.1.0). Only the algorithm classifier exists so far.
+> Status: early development (v0.1.0). The algorithm classifier and the Zeek log reader work; active scanning is next.
 
 ## Why
 
@@ -40,9 +40,31 @@ python3 -m pqscan.classifier tls-group 0x001d
 python3 -m pqscan.classifier ssh-kex ecdh-sha2-nistp256
 ```
 
-## Responsible use
+## Label traffic from a capture
 
-Only scan networks you own or have written permission to test.
+1. Capture traffic with Wireshark and save it, e.g. `capture.pcapng`.
+2. Turn it into Zeek logs (install Zeek with `brew install zeek`):
+
+   ```bash
+   mkdir zeek-out && cd zeek-out
+   zeek -r ../capture.pcapng LogAscii::use_json=T
+   cd ..
+   ```
+
+3. Label every TLS and SSH connection:
+
+   ```bash
+   python3 -m pqscan.zeek zeek-out
+   ```
+
+Add `--json` for machine-readable output.
+
+## Responsible use and privacy
+
+- Only scan networks you own or have written permission to test.
+- pq-scanner reads only the files you point it at. It makes no network connections of its own, sends nothing anywhere, and keeps no copies.
+- It looks at handshake details only (versions, algorithm names, server names), never the contents of your traffic.
+- Your captures (`*.pcap`, `*.pcapng`) and Zeek output (`zeek-out/`) are listed in `.gitignore`, so they are never uploaded to GitHub by accident.
 
 ## License
 

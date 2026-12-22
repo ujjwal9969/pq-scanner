@@ -15,6 +15,7 @@ Labels, from worst to best:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -208,6 +209,9 @@ def classify_tls_group(group: str | int) -> Classification:
     else:
         name = _normalize(str(group))
         name = TLS_GROUP_ALIASES.get(name, name)
+        # Zeek prints groups it has no name for as "unknown-<decimal code>".
+        if name.startswith("unknown-") and name[8:].isdigit():
+            return classify_tls_group(int(name[8:]))
 
     entry = TLS_GROUPS.get(name)
     if entry is None:
@@ -227,13 +231,12 @@ def classify_tls_version(version: str | int) -> Classification:
         key = _TLS_VERSION_CODES[code]
     else:
         text = _normalize(str(version)).replace(" ", "").replace("_", ".")
-        if text.startswith("tls1"):
-            text = "tlsv" + text[3:]
-        elif text in {"1.0", "1.1", "1.2", "1.3"}:
-            text = "tlsv" + text
-        elif text in {"tlsv1", "tls1"}:
-            text = "tlsv1.0"
-        key = text
+        # Accepts TLSv1.2, TLS1.2, tls 1.2, 1.2, and Zeek's TLSv12 / TLSv13 style.
+        match = re.fullmatch(r"(?:tlsv?)?1\.?([0-3])?", text)
+        if match:
+            key = f"tlsv1.{match.group(1) or '0'}"
+        else:
+            key = text.replace("ssl3", "sslv3").replace("ssl2", "sslv2")
 
     entry = TLS_VERSIONS.get(key)
     if entry is None:

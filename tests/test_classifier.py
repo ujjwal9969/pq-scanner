@@ -152,3 +152,15 @@ def test_worst_picks_most_urgent():
 def test_worst_needs_input():
     with pytest.raises(ValueError):
         worst()
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [("TLSv10", "tlsv1.0"), ("TLSv12", "tlsv1.2"), ("TLSv13", "tlsv1.3")],
+)
+def test_tls_version_zeek_spelling(version, expected):
+    assert classify_tls_version(version).algorithm == expected
+
+
+def test_tls_group_zeek_unknown_code():
+    assert classify_tls_group("unknown-4588").label == Label.PQ_READY
