@@ -61,7 +61,7 @@ def _codes(value: object) -> list[int]:
     return codes
 
 
-def _strings(value: object) -> list[str]:
+def parse_string_list(value: object) -> list[str]:
     """Zeek vectors of strings: a JSON list, or 'a,b,c' in TSV."""
     if value is None:
         return []
@@ -215,7 +215,7 @@ def _ssh_client_offers(folder: Path) -> dict[str, list[str]]:
     for r in read_zeek_log(path):
         if str(r.get("is_server")).lower() in ("t", "true"):
             continue
-        offers[_text(r, "uid")] = _strings(r.get("kex_algorithms"))
+        offers[_text(r, "uid")] = parse_string_list(r.get("kex_algorithms"))
     return offers
 
 

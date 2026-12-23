@@ -6,7 +6,7 @@ Open-source post-quantum migration planner for TLS and SSH networks.
 
 pqplanner predicts what each post-quantum configuration change would do on a real network before anyone makes it: how much traffic becomes protected, and which clients would break. It then ranks the changes and exports the plan as a standard cryptographic inventory (CycloneDX CBOM).
 
-> Status: early development (v0.1.0). The classifier, the Zeek log reader, the active capability scanner and the client-offers reader work; the what-if simulator is next.
+> Status: early development (v0.1.0). The classifier, Zeek log reader, active capability scanner, client-offers reader and a first version of the what-if simulator work. Next: testing predictions against reality in a lab.
 
 ## Why
 
@@ -64,6 +64,30 @@ python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
    ```
 
 Add `--json` to either command for machine-readable output.
+
+## Predict and rank changes (what-if simulator)
+
+```bash
+python3 -m pqplanner.simulator zeek-out
+```
+
+For every server that is not yet fully post-quantum, the simulator predicts what each change would do: which clients would gain post-quantum protection, which would break, and how much traffic would become protected. Changes that break no observed client come first.
+
+| Change | Protocol |
+| --- | --- |
+| Enable hybrid PQ (X25519MLKEM768), keep classical | TLS |
+| Require post-quantum only | TLS, SSH |
+| Turn off TLS 1.2 | TLS |
+| Enable PQ key exchange (mlkem768x25519-sha256), keep classical | SSH |
+
+Add active-scan results to mark quick wins (servers that already support PQ and only need a preference change):
+
+```bash
+python3 -m pqplanner.active_tls targets.txt --json > scan.json
+python3 -m pqplanner.simulator zeek-out --capabilities scan.json
+```
+
+Predictions rest on the traffic captured: clients that did not appear cannot be predicted, and each prediction reports how many connections it is based on.
 
 ## Test what servers can really do (active scan)
 
