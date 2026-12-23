@@ -110,6 +110,10 @@ Only targets in the file are scanned, with a pause between them. Add `--json` fo
 - It looks at handshake details only (versions, algorithm names, server names), never the contents of your traffic.
 - Your captures (`*.pcap`, `*.pcapng`) and Zeek output (`zeek-out/`) are listed in `.gitignore`, so they are never uploaded to GitHub by accident.
 
+## How this project is built
+
+pqplanner is developed by Ujjwal Patel with AI assistance (Claude by Anthropic) for code and research. The problem, design decisions, real-world testing and evaluation are my own work, and every module is covered by automated tests.
+
 ## License
 
 Apache License 2.0
