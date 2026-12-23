@@ -1,0 +1,6 @@
+{"ts": 1766500000.0, "uid": "T1", "id.orig_h": "192.168.1.20", "id.orig_p": 50000, "id.resp_h": "203.0.113.10", "id.resp_p": 443, "proto": "tcp", "orig_bytes": 2000, "resp_bytes": 50000}
+{"ts": 1766500000.0, "uid": "T2", "id.orig_h": "192.168.1.20", "id.orig_p": 50000, "id.resp_h": "203.0.113.11", "id.resp_p": 443, "proto": "tcp", "orig_bytes": 1000, "resp_bytes": 30000}
+{"ts": 1766500000.0, "uid": "T3", "id.orig_h": "192.168.1.30", "id.orig_p": 50000, "id.resp_h": "203.0.113.11", "id.resp_p": 443, "proto": "tcp", "orig_bytes": 500, "resp_bytes": 9500}
+{"ts": 1766500000.0, "uid": "T4", "id.orig_h": "192.168.1.40", "id.orig_p": 50000, "id.resp_h": "203.0.113.12", "id.resp_p": 443, "proto": "tcp", "orig_bytes": 100, "resp_bytes": 900}
+{"ts": 1766500000.0, "uid": "S1", "id.orig_h": "192.168.1.20", "id.orig_p": 50000, "id.resp_h": "198.51.100.5", "id.resp_p": 22, "proto": "tcp", "orig_bytes": 3000, "resp_bytes": 7000}
+{"ts": 1766500000.0, "uid": "S2", "id.orig_h": "192.168.1.20", "id.orig_p": 50000, "id.resp_h": "198.51.100.6", "id.resp_p": 22, "proto": "tcp", "orig_bytes": 1000, "resp_bytes": 4000}

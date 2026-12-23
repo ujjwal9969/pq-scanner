@@ -6,7 +6,7 @@ Open-source post-quantum migration planner for TLS and SSH networks.
 
 pqplanner predicts what each post-quantum configuration change would do on a real network before anyone makes it: how much traffic becomes protected, and which clients would break. It then ranks the changes and exports the plan as a standard cryptographic inventory (CycloneDX CBOM).
 
-> Status: early development (v0.1.0). The classifier, the Zeek log reader and the active capability scanner work; the what-if simulator is next.
+> Status: early development (v0.1.0). The classifier, the Zeek log reader, the active capability scanner and the client-offers reader work; the what-if simulator is next.
 
 ## Why
 
@@ -43,11 +43,11 @@ python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
 ## Label traffic from a capture
 
 1. Capture traffic with Wireshark and save it, e.g. `capture.pcapng`.
-2. Turn it into Zeek logs (install Zeek with `brew install zeek`):
+2. Turn it into Zeek logs (install Zeek with `brew install zeek`). The `zeek/pqplanner.zeek` script adds what each client offers:
 
    ```bash
    mkdir zeek-out && cd zeek-out
-   zeek -r ../capture.pcapng LogAscii::use_json=T
+   zeek -r ../capture.pcapng LogAscii::use_json=T ../zeek/pqplanner.zeek
    cd ..
    ```
 
@@ -57,7 +57,13 @@ python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
    python3 -m pqplanner.zeek zeek-out
    ```
 
-Add `--json` for machine-readable output.
+4. See what clients offer, what servers choose, and how much traffic is protected:
+
+   ```bash
+   python3 -m pqplanner.traffic zeek-out
+   ```
+
+Add `--json` to either command for machine-readable output.
 
 ## Test what servers can really do (active scan)
 

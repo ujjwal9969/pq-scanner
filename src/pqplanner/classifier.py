@@ -189,6 +189,22 @@ def _parse_code(value: str | int) -> int | None:
     return None
 
 
+def is_grease(code: int) -> bool:
+    """GREASE values (0x0a0a, 0x1a1a, ...) are random placeholders browsers add
+    to keep servers tolerant of unknown values. They are not real groups."""
+    return (code & 0x0F0F) == 0x0A0A and (code >> 8) == (code & 0xFF)
+
+
+def tls_group_name(code: int) -> str:
+    """Name for a TLS group code, e.g. 0x11ec -> 'x25519mlkem768'; unknown -> '0x....'."""
+    return _TLS_GROUP_BY_CODE.get(code, f"0x{code:04x}")
+
+
+def tls_version_name(code: int) -> str:
+    """Name for a TLS version code, e.g. 0x0304 -> 'tlsv1.3'; unknown -> '0x....'."""
+    return _TLS_VERSION_CODES.get(code, f"0x{code:04x}")
+
+
 def worst(*results: Classification) -> Classification:
     """Return the most urgent of several classifications."""
     if not results:
