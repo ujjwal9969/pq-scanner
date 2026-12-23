@@ -143,11 +143,30 @@ class Prediction:
     bytes_broken: int = 0
     quick_win: bool = False
     notes: list[str] = field(default_factory=list)
+    addresses: set[str] = field(default_factory=set)
+    also_safe: str = ""  # a stricter change that predicts the same result
 
     @property
     def target(self) -> str:
+        if self.name and len(self.addresses) > 1:
+            return f"{self.name} ({len(self.addresses)} addresses, port {self.port})"
         where = host_port(self.server, self.port)
         return f"{self.name} ({where})" if self.name else where
+
+    @property
+    def low_confidence(self) -> bool:
+        return self.connections < 5
+
+    def short_notes(self) -> str:
+        """What the NOTE column shows."""
+        parts = []
+        if self.quick_win:
+            parts.append("quick win")
+        if self.low_confidence:
+            parts.append(f"low confidence ({self.connections} conn)")
+        if self.also_safe:
+            parts.append(f"{self.also_safe} also safe for clients seen")
+        return "; ".join(parts)
 
     @property
     def is_noop(self) -> bool:
@@ -182,7 +201,9 @@ class Prediction:
             "clients_breaking": sorted(self.clients_breaking),
             "bytes_protected": self.bytes_protected,
             "bytes_broken": self.bytes_broken,
+            "addresses": sorted(self.addresses),
             "quick_win": self.quick_win,
+            "also_safe": self.also_safe,
             "notes": self.notes,
         }
 
@@ -190,6 +211,7 @@ class Prediction:
 def _apply(prediction: Prediction, conns: Sequence[Connection], outcome_for) -> Prediction:
     for c in conns:
         prediction.connections += 1
+        prediction.addresses.add(c.server)
         outcome = outcome_for(c)
         if outcome.gains_pq:
             prediction.clients_gaining.add(c.client)
@@ -235,10 +257,32 @@ def simulate_server(
         )
 
     for p in predictions:
-        if p.connections < 5:
+        if p.low_confidence:
             p.notes.append(f"based on only {p.connections} connection(s): low confidence")
         if p.change == "enable-hybrid" and p.clients_gaining:
             p.notes.append("watch for middleboxes that fail on large ClientHellos")
+    return _drop_redundant(predictions)
+
+
+def _drop_redundant(predictions: list[Prediction]) -> list[Prediction]:
+    """If "require PQ" predicts exactly what the gentler "enable" change does, keep
+    only the gentler one: "require PQ" would also break clients that were not seen."""
+    by_change = {p.change: p for p in predictions}
+    gentle = by_change.get("enable-hybrid") or by_change.get("enable-pq")
+    strict = by_change.get("require-pq")
+    if (
+        gentle
+        and strict
+        and not strict.clients_breaking
+        and strict.clients_gaining == gentle.clients_gaining
+        and strict.bytes_protected == gentle.bytes_protected
+    ):
+        gentle.also_safe = "require-PQ"
+        gentle.notes.append(
+            "requiring PQ would give the same result for the clients seen, "
+            "but could break clients that were not captured"
+        )
+        predictions = [p for p in predictions if p is not strict]
     return [p for p in predictions if not p.is_noop]
 
 
@@ -286,7 +330,13 @@ def simulate(
     ssh_server_kex = ssh_server_kex or {}
     groups: dict[tuple, list[Connection]] = {}
     for c in connections:
-        groups.setdefault((c.protocol, c.server, c.port, c.name), []).append(c)
+        if c.protocol == "tls" and c.name:
+            # One TLS service (by name) may sit behind several addresses; an
+            # engineer changes its setting once, so it is one change.
+            key = ("tls", c.name.lower(), c.port)
+        else:
+            key = (c.protocol, c.server, c.port, c.name)
+        groups.setdefault(key, []).append(c)
 
     predictions: list[Prediction] = []
     for conns in groups.values():
@@ -313,7 +363,7 @@ def format_report(predictions: Sequence[Prediction], top: int = 20) -> str:
             if not p.clients_breaking
             else (f"{len(p.clients_breaking)} ({human_bytes(p.bytes_broken)})")
         )
-        note = "quick win" if p.quick_win else ""
+        note = p.short_notes()
         rows.append(
             (
                 str(i),

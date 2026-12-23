@@ -170,3 +170,42 @@ def test_cli_json(capsys):
 
 def test_cli_missing_folder(tmp_path):
     assert main([str(tmp_path)]) == 1
+
+
+# --- Fixes from the first real run --------------------------------------------------
+
+
+def test_one_service_behind_several_addresses_is_one_change():
+    conns = [
+        Connection("A", "tls", "10.0.0.1", "192.0.2.1", 443, "doh.example.com", "", "TLSv13",
+                   "x25519", ("x25519mlkem768", "x25519"), ("tlsv1.3",), 1000, 0),
+        Connection("B", "tls", "10.0.0.1", "192.0.2.2", 443, "doh.example.com", "", "TLSv13",
+                   "x25519", ("x25519mlkem768", "x25519"), ("tlsv1.3",), 2000, 0),
+    ]  # fmt: skip
+    (p,) = simulate(conns)
+    assert p.bytes_protected == 3000
+    assert p.addresses == {"192.0.2.1", "192.0.2.2"}
+    assert "2 addresses" in p.target
+
+
+def test_require_pq_hidden_when_it_predicts_the_same_as_enable():
+    (p,) = simulate([tls()])
+    assert p.change == "enable-hybrid"
+    assert p.also_safe == "require-PQ"
+    assert "also safe" in p.short_notes()
+
+
+def test_require_pq_kept_when_it_breaks_someone(predictions):
+    changes = {(p.name, p.change) for p in predictions}
+    assert ("classic.example.com", "require-pq") in changes
+
+
+def test_ssh_require_kept_when_it_gains_more_than_enable():
+    conn = ssh(offers=("curve25519-sha256", "mlkem768x25519-sha256"))  # classical listed first
+    changes = {p.change for p in simulate([conn], ssh_server_kex={"S": ["curve25519-sha256"]})}
+    assert changes == {"require-pq"}  # enabling alone gains nothing, so it is dropped
+
+
+def test_note_column_shows_low_confidence():
+    (p,) = simulate([tls()])
+    assert "low confidence (1 conn)" in p.short_notes()
