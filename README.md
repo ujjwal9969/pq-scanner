@@ -6,7 +6,7 @@ Open-source post-quantum migration planner for TLS and SSH networks.
 
 pqplanner predicts what each post-quantum configuration change would do on a real network before anyone makes it: how much traffic becomes protected, and which clients would break. It then ranks the changes and exports the plan as a standard cryptographic inventory (CycloneDX CBOM).
 
-> Status: early development (v0.1.0). The algorithm classifier and the Zeek log reader work; the active capability scanner is next, then the what-if simulator.
+> Status: early development (v0.1.0). The classifier, the Zeek log reader and the active capability scanner work; the what-if simulator is next.
 
 ## Why
 
@@ -58,6 +58,20 @@ python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
    ```
 
 Add `--json` for machine-readable output.
+
+## Test what servers can really do (active scan)
+
+Passive capture shows what a server chose for the clients that happened to connect. The active scanner asks the server directly, with one handshake offering only post-quantum groups and one offering only classical groups.
+
+1. Install a post-quantum-capable OpenSSL (3.5 or newer). On a Mac: `brew install openssl@3`. The macOS built-in `openssl` is LibreSSL and cannot test post-quantum groups.
+2. Copy `targets.example.txt` to `targets.txt` and list the hosts you are allowed to test.
+3. Run:
+
+   ```bash
+   python3 -m pqplanner.active_tls targets.txt
+   ```
+
+Only targets in the file are scanned, with a pause between them. Add `--json` for machine-readable output.
 
 ## Responsible use and privacy
 

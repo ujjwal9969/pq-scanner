@@ -230,3 +230,6 @@ __marimo__/
 *.pcapng
 *.cap
 zeek-out/
+
+# My own list of scan targets (may include private hosts)
+targets.txt

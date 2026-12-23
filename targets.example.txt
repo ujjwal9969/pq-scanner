@@ -1,0 +1,7 @@
+# pqplanner active scan allowlist: copy this file to targets.txt and edit it.
+# Only list hosts you own or have written permission to test.
+# One target per line: host, host:port, [IPv6] or [IPv6]:port. "#" starts a comment.
+
+# example.com
+# 192.0.2.10:8443
+# [2001:db8::1]:443
