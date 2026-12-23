@@ -293,11 +293,11 @@ def classify_ssh_host_key(name: str) -> Classification:
 # --- Command line demo -------------------------------------------------------
 
 _USAGE = """Usage:
-  python3 -m pqscan.classifier tls-group X25519MLKEM768
-  python3 -m pqscan.classifier tls-group 0x001d
-  python3 -m pqscan.classifier tls-version TLSv1.2
-  python3 -m pqscan.classifier ssh-kex ecdh-sha2-nistp256
-  python3 -m pqscan.classifier ssh-hostkey ssh-ed25519"""
+  python3 -m pqplanner.classifier tls-group X25519MLKEM768
+  python3 -m pqplanner.classifier tls-group 0x001d
+  python3 -m pqplanner.classifier tls-version TLSv1.2
+  python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
+  python3 -m pqplanner.classifier ssh-hostkey ssh-ed25519"""
 
 
 def main(argv: list[str] | None = None) -> int:

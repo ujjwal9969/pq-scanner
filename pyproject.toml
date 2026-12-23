@@ -3,9 +3,9 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pq-scanner"
+name = "pqplanner"
 version = "0.1.0"
-description = "Open-source post-quantum readiness scanner for TLS and SSH networks"
+description = "Open-source post-quantum migration planner: predicts what each TLS and SSH change would do on a real network"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

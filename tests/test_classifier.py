@@ -1,6 +1,6 @@
 import pytest
 
-from pqscan.classifier import (
+from pqplanner.classifier import (
     Label,
     classify_ssh_host_key,
     classify_ssh_kex,

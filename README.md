@@ -1,12 +1,12 @@
-# pq-scanner
+# pqplanner
 
-![tests](https://github.com/ujjwal9969/pq-scanner/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/ujjwal9969/pqplanner/actions/workflows/tests.yml/badge.svg)
 
-Open-source post-quantum readiness scanner for TLS and SSH networks.
+Open-source post-quantum migration planner for TLS and SSH networks.
 
-pq-scanner finds the TLS and SSH connections on a network that a future quantum computer could break, ranks which to fix first, and exports a standard cryptographic inventory (CycloneDX CBOM).
+pqplanner predicts what each post-quantum configuration change would do on a real network before anyone makes it: how much traffic becomes protected, and which clients would break. It then ranks the changes and exports the plan as a standard cryptographic inventory (CycloneDX CBOM).
 
-> Status: early development (v0.1.0). The algorithm classifier and the Zeek log reader work; active scanning is next.
+> Status: early development (v0.1.0). The algorithm classifier and the Zeek log reader work; the active capability scanner is next, then the what-if simulator.
 
 ## Why
 
@@ -24,8 +24,8 @@ Large quantum computers will break RSA and elliptic-curve cryptography. Attacker
 ## Quick start
 
 ```bash
-git clone https://github.com/ujjwal9969/pq-scanner.git
-cd pq-scanner
+git clone https://github.com/ujjwal9969/pqplanner.git
+cd pqplanner
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -35,9 +35,9 @@ pytest
 Try the classifier:
 
 ```bash
-python3 -m pqscan.classifier tls-group X25519MLKEM768
-python3 -m pqscan.classifier tls-group 0x001d
-python3 -m pqscan.classifier ssh-kex ecdh-sha2-nistp256
+python3 -m pqplanner.classifier tls-group X25519MLKEM768
+python3 -m pqplanner.classifier tls-group 0x001d
+python3 -m pqplanner.classifier ssh-kex ecdh-sha2-nistp256
 ```
 
 ## Label traffic from a capture
@@ -54,7 +54,7 @@ python3 -m pqscan.classifier ssh-kex ecdh-sha2-nistp256
 3. Label every TLS and SSH connection:
 
    ```bash
-   python3 -m pqscan.zeek zeek-out
+   python3 -m pqplanner.zeek zeek-out
    ```
 
 Add `--json` for machine-readable output.
@@ -62,7 +62,7 @@ Add `--json` for machine-readable output.
 ## Responsible use and privacy
 
 - Only scan networks you own or have written permission to test.
-- pq-scanner reads only the files you point it at. It makes no network connections of its own, sends nothing anywhere, and keeps no copies.
+- pqplanner reads only the files you point it at. It makes no network connections of its own, sends nothing anywhere, and keeps no copies.
 - It looks at handshake details only (versions, algorithm names, server names), never the contents of your traffic.
 - Your captures (`*.pcap`, `*.pcapng`) and Zeek output (`zeek-out/`) are listed in `.gitignore`, so they are never uploaded to GitHub by accident.
 

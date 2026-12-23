@@ -15,7 +15,7 @@ Make the logs from a capture with:
 
 Then:
 
-    python3 -m pqscan.zeek path/to/log/folder
+    python3 -m pqplanner.zeek path/to/log/folder
 
 Privacy: this module only reads the log files you point it at. It makes no
 network connections, sends nothing anywhere, and writes nothing to disk; the
@@ -31,7 +31,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from pqscan.classifier import (
+from pqplanner.classifier import (
     Classification,
     Label,
     classify_ssh_host_key,
@@ -279,7 +279,7 @@ def _shorten(text: str, limit: int) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python3 -m pqscan.zeek",
+        prog="python3 -m pqplanner.zeek",
         description="Label TLS and SSH connections from Zeek ssl.log and ssh.log.",
     )
     parser.add_argument("folder", help="folder that holds ssl.log and/or ssh.log")

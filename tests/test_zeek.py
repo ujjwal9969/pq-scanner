@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from pqscan.classifier import Label
-from pqscan.zeek import (
+from pqplanner.classifier import Label
+from pqplanner.zeek import (
     format_report,
     host_port,
     main,
